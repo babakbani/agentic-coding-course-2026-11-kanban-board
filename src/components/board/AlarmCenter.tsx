@@ -6,6 +6,7 @@ import { useUpdateCard } from "@/hooks/useBoard";
 import { useNow } from "@/hooks/useNow";
 import { playChime } from "@/lib/chime";
 import { formatAlarm } from "@/lib/dates";
+import { isAlarmRinging } from "@/lib/cardStatus";
 import { Button } from "@/components/ui/Button";
 
 const SNOOZE_MS = 5 * 60 * 1000;
@@ -24,7 +25,7 @@ export function AlarmCenter() {
     if (now === null || !board) return [];
     return board.columns
       .flatMap((col) => col.cards)
-      .filter((card) => card.alarmAt && Date.parse(card.alarmAt) <= now);
+      .filter((card) => card.alarmAt && isAlarmRinging(card.alarmAt, now));
   }, [board, now]);
 
   // Chime and notify once per alarm (card + time), not on every tick.
@@ -45,8 +46,14 @@ export function AlarmCenter() {
     }
   }, [ringing, board?.title]);
 
-  if (ringing.length === 0) return null;
+  // Only the card whose Snooze/Dismiss is in flight is locked, and only that
+  // card shows an error if it failed.
+  const activeCardId = updateCard.variables?.cardId;
+  const busyId = updateCard.isPending ? activeCardId : null;
+  const failedId = updateCard.isError ? activeCardId : null;
 
+  // The live region stays mounted even when empty: screen readers announce
+  // changes inside an existing region, not a region added with its content.
   return (
     <div
       className="fixed bottom-12 right-4 z-40 flex w-80 flex-col gap-2"
@@ -71,11 +78,16 @@ export function AlarmCenter() {
               </p>
             </div>
           </div>
+          {failedId === card.id && (
+            <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
+              Couldn&apos;t update the alarm. Try again.
+            </p>
+          )}
           <div className="mt-3 flex justify-end gap-2">
             <Button
               variant="secondary"
               size="sm"
-              disabled={updateCard.isPending}
+              disabled={busyId === card.id}
               onClick={() =>
                 updateCard.mutate({
                   cardId: card.id,
@@ -87,7 +99,7 @@ export function AlarmCenter() {
             </Button>
             <Button
               size="sm"
-              disabled={updateCard.isPending}
+              disabled={busyId === card.id}
               onClick={() => updateCard.mutate({ cardId: card.id, payload: { alarm_at: null } })}
             >
               Dismiss

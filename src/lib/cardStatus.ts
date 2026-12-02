@@ -36,10 +36,16 @@ export function dueStatus(due: string, now: Date): Status<DueUrgency> {
   return { urgency: "later", label: dateLabel };
 }
 
+/** True once an alarm's time has come. The one rule for "ringing", used by
+ * the card badges, the Upcoming list and AlarmCenter. */
+export function isAlarmRinging(alarmAt: string, nowMs: number): boolean {
+  return Date.parse(alarmAt) <= nowMs;
+}
+
 /** `alarmAt` is an ISO instant. */
 export function alarmStatus(alarmAt: string, nowMs: number): Status<AlarmUrgency> {
+  if (isAlarmRinging(alarmAt, nowMs)) return { urgency: "ringing", label: "Ringing" };
   const diff = Date.parse(alarmAt) - nowMs;
-  if (diff <= 0) return { urgency: "ringing", label: "Ringing" };
   if (diff <= ALARM_SOON_MS) {
     return { urgency: "soon", label: `in ${Math.max(1, Math.ceil(diff / 60_000))} min` };
   }
@@ -79,7 +85,6 @@ export function buildAgenda(board: Board, nowMs: number): Agenda {
   const agenda: Agenda = {
     overdue: [], dueToday: [], dueSoon: [], ringing: [], alarms: [], attention: 0, total: 0,
   };
-  const alarmTimes = new Map<AgendaItem, number>();
 
   for (const column of board.columns) {
     for (const card of column.cards) {
@@ -93,17 +98,17 @@ export function buildAgenda(board: Board, nowMs: number): Agenda {
       if (card.alarmAt) {
         const s = alarmStatus(card.alarmAt, nowMs);
         const item = { card, columnTitle: column.title, label: s.label };
-        alarmTimes.set(item, Date.parse(card.alarmAt));
         if (s.urgency === "ringing") agenda.ringing.push(item);
         else agenda.alarms.push(item);
       }
     }
   }
 
-  const byDue = (a: AgendaItem, b: AgendaItem) => (a.card.dueDate! < b.card.dueDate! ? -1 : 1);
+  // "YYYY-MM-DD" strings sort correctly as text; equal dates compare as 0.
+  const byDue = (a: AgendaItem, b: AgendaItem) => a.card.dueDate!.localeCompare(b.card.dueDate!);
   agenda.overdue.sort(byDue);
   agenda.dueSoon.sort(byDue);
-  agenda.alarms.sort((a, b) => alarmTimes.get(a)! - alarmTimes.get(b)!);
+  agenda.alarms.sort((a, b) => Date.parse(a.card.alarmAt!) - Date.parse(b.card.alarmAt!));
 
   agenda.attention = agenda.overdue.length + agenda.dueToday.length + agenda.ringing.length;
   agenda.total = agenda.attention + agenda.dueSoon.length + agenda.alarms.length;

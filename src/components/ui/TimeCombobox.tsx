@@ -29,6 +29,7 @@ export function TimeCombobox({ value, onChange, id, placeholder = "Time" }: Time
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Show the new value when it changes from outside (e.g. a save came back).
   if (value !== syncedValue) {
@@ -89,6 +90,7 @@ export function TimeCombobox({ value, onChange, id, placeholder = "Time" }: Time
     <div className="relative" ref={rootRef}>
       <div className="flex">
         <input
+          ref={inputRef}
           id={id}
           type="text"
           role="combobox"
@@ -143,7 +145,17 @@ export function TimeCombobox({ value, onChange, id, placeholder = "Time" }: Time
           type="button"
           tabIndex={-1}
           aria-label="Show times"
-          onClick={() => (open ? setOpen(false) : openList())}
+          // Keep focus in the input: if the button took it, the input's blur
+          // would see focus still inside and skip saving a typed time.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            if (open) {
+              setOpen(false);
+            } else {
+              inputRef.current?.focus();
+              openList();
+            }
+          }}
           className="rounded-r-lg border border-l-0 border-gray-300 px-2 text-gray-500 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
