@@ -49,14 +49,15 @@ src/
   app/color-schemes.css        GENERATED accent colours per colour scheme (see Appearance)
   components/StatusBar.tsx     Bottom bar: API status, open-board summary, clock
   components/board/            BoardHeader, ColumnList, Column, Card, CardModal, EmojiPicker, AlarmCenter
-  components/ui/               Button, Input, Badge, Modal, ThemeToggle, SettingsButton
+  components/ui/               Button, Input, Badge, Modal, ThemeToggle, SettingsButton, TimeCombobox
   store/boardStore.ts          Zustand store + filterColumns()
   hooks/useBoard.ts            React Query hooks for every endpoint
   hooks/useDragAndDrop.ts      dnd-kit handlers for card and column drags
   hooks/useAppearance.ts       useDarkMode(), useColorScheme()
   hooks/useNow.ts              Shared one-second clock (null during SSR/hydration)
   lib/api.ts                   API client; converts snake_case responses to camelCase
-  lib/dates.ts                 Due-date (local day) and alarm (UTC instant) helpers
+  lib/dates.ts                 Local days, times of day (parse/format "3:13 PM"), alarm split/join
+  lib/cardStatus.ts            Urgency rules: overdue / due today / soon, alarm ringing / soon; Upcoming agenda
   lib/theme.ts                 Colour scheme list, storage keys, themeInitScript
   lib/chime.ts                 Web Audio alarm chime
   types/board.ts               Shared types (camelCase models, snake_case request payloads)
@@ -78,9 +79,15 @@ src/
 ## Time
 
 - Due dates are calendar days (`YYYY-MM-DD`): compare them as local days with `lib/dates.ts`, never `new Date("YYYY-MM-DD")` (that is UTC midnight).
-- Alarms (`alarm_at`) are instants: the API stores and returns UTC (`...Z`); the UI converts to and from local time for `datetime-local` inputs.
+- Alarms (`alarm_at`) are instants: the API stores and returns UTC (`...Z`); the UI edits them as a local date and time of day (`splitLocal()` / `joinLocal()` in `lib/dates.ts`).
 - An alarm rings (chime, browser notification if allowed, alert in `AlarmCenter`) once its time has passed while its board is open, and keeps showing until dismissed (clears `alarm_at`) or snoozed (moves it 5 minutes on).
-- Anything showing the time uses `useNow()`, which is `null` on the server, so render a placeholder for null to avoid hydration mismatches.
+- Anything showing the time uses `useNow()` (every second) or `useNowMinute()` (once a minute; use it for many components, e.g. cards). Both are `null` on the server, so render a placeholder for null to avoid hydration mismatches.
+- Urgency (card badges, side stripe, status bar Upcoming list) comes only from `lib/cardStatus.ts`, so they always agree. Due soon = within 2 days; alarm soon = within 1 hour.
+- The alarm is edited as a date box plus `TimeCombobox` (15-minute list, or typed times like "3:13pm" / "15:13").
+
+## UI conventions
+
+- `Modal` closes on Escape unless the event was already handled: a dropdown inside a dialog that uses Escape itself must call `e.preventDefault()`. (React's listeners are on `document` in Next.js, so `stopPropagation` does not stop the Modal's listener.)
 
 ## Key design decisions
 

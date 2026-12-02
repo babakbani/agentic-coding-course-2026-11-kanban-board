@@ -38,3 +38,16 @@ export function useNow(): number | null {
     () => null
   );
 }
+
+/**
+ * Like useNow, but rounded down to the minute. The value only changes once a
+ * minute, so React re-renders a component using it once a minute rather than
+ * every second; use it for lots of components, e.g. every card.
+ */
+export function useNowMinute(): number | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => Math.floor(now / 60_000) * 60_000,
+    () => null
+  );
+}

@@ -18,7 +18,9 @@ export function Modal({ isOpen, onClose, children, size = "md", title }: ModalPr
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      // A control inside (e.g. an open dropdown) that used Escape itself
+      // calls preventDefault(); leave the dialog open then.
+      if (e.key === "Escape" && !e.defaultPrevented) onClose();
     };
     document.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";

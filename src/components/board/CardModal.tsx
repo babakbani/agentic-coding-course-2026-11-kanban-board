@@ -13,7 +13,8 @@ import {
 } from "@/hooks/useBoard";
 import { EmojiPicker } from "@/components/board/EmojiPicker";
 import { useBoardStore } from "@/store/boardStore";
-import { fromLocalInputValue, toLocalInputValue } from "@/lib/dates";
+import { TimeCombobox } from "@/components/ui/TimeCombobox";
+import { joinLocal, localDateISO, splitLocal } from "@/lib/dates";
 import { unlockAudio } from "@/lib/chime";
 import type { Card, Label } from "@/types/board";
 
@@ -46,8 +47,10 @@ export function CardModal({ card, isOpen, onClose }: CardModalProps) {
   const [description, setDescription] = useState(card.description ?? "");
   const [assigneeId, setAssigneeId] = useState(card.assigneeId ?? "");
   const [dueDate, setDueDate] = useState(card.dueDate ?? "");
-  // Local "YYYY-MM-DDTHH:mm" for the datetime-local input
-  const [alarm, setAlarm] = useState(card.alarmAt ? toLocalInputValue(card.alarmAt) : "");
+  // The alarm is edited as a local date ("YYYY-MM-DD") and a time of day
+  // (minutes after midnight), and saved as one instant.
+  const [alarmDate, setAlarmDate] = useState(card.alarmAt ? splitLocal(card.alarmAt).date : "");
+  const [alarmTime, setAlarmTime] = useState<number | null>(card.alarmAt ? splitLocal(card.alarmAt).minutes : null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showLabelPanel, setShowLabelPanel] = useState(false);
   const [newLabelName, setNewLabelName] = useState("");
@@ -67,7 +70,8 @@ export function CardModal({ card, isOpen, onClose }: CardModalProps) {
     setDescription(card.description ?? "");
     setAssigneeId(card.assigneeId ?? "");
     setDueDate(card.dueDate ?? "");
-    setAlarm(card.alarmAt ? toLocalInputValue(card.alarmAt) : "");
+    setAlarmDate(card.alarmAt ? splitLocal(card.alarmAt).date : "");
+    setAlarmTime(card.alarmAt ? splitLocal(card.alarmAt).minutes : null);
     setTitleDirty(false);
     setDescDirty(false);
   }
@@ -119,21 +123,33 @@ export function CardModal({ card, isOpen, onClose }: CardModalProps) {
     updateCard.mutate({ cardId: card.id, payload: { emoji } });
   }
 
-  function saveAlarm(value: string) {
-    const current = card.alarmAt ? toLocalInputValue(card.alarmAt) : "";
-    if (value === current) return;
-    if (value) {
-      // This runs from a user action, which is when browsers allow the page
-      // to unlock sound and ask for notification permission.
-      unlockAudio();
-      if ("Notification" in window && Notification.permission === "default") {
-        void Notification.requestPermission();
-      }
+  /**
+   * Save the alarm from a date and a time. A time with no date means today, or
+   * tomorrow if that time has already passed. No time clears the alarm.
+   */
+  function saveAlarm(date: string, minutes: number | null) {
+    if (minutes === null) {
+      if (card.alarmAt) updateCard.mutate({ cardId: card.id, payload: { alarm_at: null } });
+      return;
     }
-    updateCard.mutate({
-      cardId: card.id,
-      payload: { alarm_at: value ? fromLocalInputValue(value) : null },
-    });
+    if (!date) {
+      const now = new Date();
+      const passed = now.getHours() * 60 + now.getMinutes() >= minutes;
+      date = localDateISO(new Date(now.getFullYear(), now.getMonth(), now.getDate() + (passed ? 1 : 0)));
+    }
+    setAlarmDate(date);
+    setAlarmTime(minutes);
+
+    const value = joinLocal(date, minutes);
+    if (card.alarmAt && Date.parse(card.alarmAt) === Date.parse(value)) return;
+
+    // This runs from a user action, which is when browsers allow the page
+    // to unlock sound and ask for notification permission.
+    unlockAudio();
+    if ("Notification" in window && Notification.permission === "default") {
+      void Notification.requestPermission();
+    }
+    updateCard.mutate({ cardId: card.id, payload: { alarm_at: value } });
   }
 
   function handleDelete() {
@@ -258,27 +274,43 @@ export function CardModal({ card, isOpen, onClose }: CardModalProps) {
           {/* Alarm */}
           <div>
             <label
-              htmlFor={`alarm-${card.id}`}
+              htmlFor={`alarm-date-${card.id}`}
               className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
             >
               Alarm
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-start gap-2">
               <input
-                id={`alarm-${card.id}`}
-                type="datetime-local"
-                value={alarm}
-                onChange={(e) => setAlarm(e.target.value)}
-                onBlur={(e) => saveAlarm(e.target.value)}
-                className="w-64 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                id={`alarm-date-${card.id}`}
+                type="date"
+                aria-label="Alarm date"
+                value={alarmDate}
+                onChange={(e) => setAlarmDate(e.target.value)}
+                onBlur={(e) => {
+                  // A date alone waits for a time; with a time set, the alarm
+                  // moves to the new day (an emptied date means today again).
+                  if (alarmTime !== null) saveAlarm(e.target.value, alarmTime);
+                }}
+                className="w-44 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
-              {alarm && (
+              <TimeCombobox
+                id={`alarm-time-${card.id}`}
+                value={alarmTime}
+                placeholder="Time"
+                onChange={(minutes) => {
+                  setAlarmTime(minutes);
+                  saveAlarm(alarmDate, minutes);
+                }}
+              />
+              {(alarmDate || alarmTime !== null) && (
                 <Button
                   variant="ghost"
                   size="sm"
+                  className="mt-1.5"
                   onClick={() => {
-                    setAlarm("");
-                    saveAlarm("");
+                    setAlarmDate("");
+                    setAlarmTime(null);
+                    saveAlarm("", null);
                   }}
                 >
                   Clear
@@ -286,7 +318,8 @@ export function CardModal({ card, isOpen, onClose }: CardModalProps) {
               )}
             </div>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Rings with a chime and an alert while this board is open.
+              Pick a time from the list or type one, like 3:13 PM. Rings with a chime
+              and an alert while this board is open.
             </p>
           </div>
 

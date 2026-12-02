@@ -122,7 +122,7 @@ export function ColumnList({ boardId }: ColumnListProps) {
           ) : (
             <button
               onClick={() => setIsAddingColumn(true)}
-              className="flex w-full items-center gap-2 rounded-xl border-2 border-dashed border-gray-300 px-4 py-3 text-sm text-gray-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50 transition-colors dark:border-gray-600 dark:text-gray-300 dark:hover:border-blue-500 dark:hover:text-blue-300 dark:hover:bg-gray-800"
+              className="flex w-full items-center gap-2 rounded-xl border-2 border-dashed border-white/50 px-4 py-3 text-sm font-medium text-white/90 hover:border-white hover:text-white hover:bg-white/10 transition-colors dark:border-gray-600 dark:text-gray-300 dark:hover:border-blue-500 dark:hover:text-blue-300 dark:hover:bg-gray-800"
             >
               <svg
                 className="h-5 w-5"

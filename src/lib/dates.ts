@@ -1,4 +1,4 @@
-// Date helpers shared by cards, the alarm centre and the status bar.
+// Date helpers. Urgency rules (overdue, due soon, alarm soon) are in cardStatus.ts.
 //
 // Two kinds of time are in play:
 // - due dates are calendar days ("YYYY-MM-DD") with no time zone. They must be
@@ -13,38 +13,68 @@ export function localDateISO(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-export interface DueInfo {
-  label: string;
-  overdue: boolean;
-  today: boolean;
+// ---------------------------------------------------------------------------
+// Times of day, as minutes after midnight (0 = 12:00 AM, 1439 = 11:59 PM)
+// ---------------------------------------------------------------------------
+
+/** 870 -> "2:30 PM" */
+export function formatTimeOfDay(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return `${hour12}:${pad(m)} ${h < 12 ? "AM" : "PM"}`;
 }
 
-export function dueInfo(due: string, now: Date = new Date()): DueInfo {
-  const [y, m, d] = due.split("-").map(Number);
-  const label = new Date(y, m - 1, d).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-  const today = localDateISO(now);
-  return { label, overdue: due < today, today: due === today };
+/**
+ * Parse a typed time; returns minutes after midnight, or null if it isn't a
+ * time. Accepts 12-hour ("3:13pm", "3:13 PM", "3pm", "3.13 p.m."), 24-hour
+ * ("15:13", "1513", "09:05") and "noon" / "midnight".
+ */
+export function parseTimeOfDay(text: string): number | null {
+  const t = text.trim().toLowerCase().replace(/\s+/g, " ");
+  if (t === "noon") return 12 * 60;
+  if (t === "midnight") return 0;
+
+  // 12-hour: hour, optional minutes, then am/pm (a.m., p, etc.)
+  const twelve = t.match(/^(\d{1,2})(?:[:.](\d{2}))? ?([ap])\.? ?(?:m\.?)?$/);
+  if (twelve) {
+    const h = Number(twelve[1]);
+    const m = twelve[2] ? Number(twelve[2]) : 0;
+    if (h < 1 || h > 12 || m > 59) return null;
+    return ((h % 12) + (twelve[3] === "p" ? 12 : 0)) * 60 + m;
+  }
+
+  // 24-hour: "15:13", "9:05", "15.13", or four digits "1513"
+  const twentyFour = t.match(/^(\d{1,2})[:.](\d{2})$/) ?? t.match(/^(\d{2})(\d{2})$/);
+  if (twentyFour) {
+    const h = Number(twentyFour[1]);
+    const m = Number(twentyFour[2]);
+    if (h > 23 || m > 59) return null;
+    return h * 60 + m;
+  }
+  return null;
 }
 
-/** ISO instant -> "YYYY-MM-DDTHH:mm" in local time, for <input type="datetime-local">. */
-export function toLocalInputValue(iso: string): string {
+// ---------------------------------------------------------------------------
+// Alarms: an ISO instant, edited as a local date + local time of day
+// ---------------------------------------------------------------------------
+
+/** ISO instant -> local "YYYY-MM-DD" and minutes after midnight. */
+export function splitLocal(iso: string): { date: string; minutes: number } {
   const d = new Date(iso);
-  return `${localDateISO(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return { date: localDateISO(d), minutes: d.getHours() * 60 + d.getMinutes() };
 }
 
-/** "YYYY-MM-DDTHH:mm" (local, from datetime-local) -> ISO instant in UTC. */
-export function fromLocalInputValue(value: string): string {
-  // A date-time string without an offset is parsed as local time.
-  return new Date(value).toISOString();
+/** Local "YYYY-MM-DD" + minutes after midnight -> ISO instant (UTC). */
+export function joinLocal(date: string, minutes: number): string {
+  const [y, mo, d] = date.split("-").map(Number);
+  return new Date(y, mo - 1, d, Math.floor(minutes / 60), minutes % 60).toISOString();
 }
 
-/** Short local label for an alarm: "14:30" today, else "Dec 3, 14:30". */
+/** Short local label for an alarm: "2:30 PM" today, else "Dec 3, 2:30 PM". */
 export function formatAlarm(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
-  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const time = formatTimeOfDay(d.getHours() * 60 + d.getMinutes());
   if (localDateISO(d) === localDateISO(now)) return time;
   const day = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   return `${day}, ${time}`;

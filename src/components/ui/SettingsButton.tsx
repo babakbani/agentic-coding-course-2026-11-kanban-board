@@ -65,20 +65,12 @@ export function SettingsButton() {
           </section>
 
           <section>
-            <div className="mb-2 flex items-baseline justify-between">
-              <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">Colour scheme</h3>
-              <span className="text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
-                Previewing: {previewName}
-                {previewId !== scheme && " (hover)"}
-              </span>
-            </div>
-
-            <SchemePreview schemeId={previewId} />
+            <h3 className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Colour scheme</h3>
 
             <div
               role="radiogroup"
               aria-label="Colour scheme"
-              className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
               onMouseLeave={() => setHovered(null)}
             >
               {COLOR_SCHEMES.map((s) => {
@@ -126,6 +118,14 @@ export function SettingsButton() {
                   </button>
                 );
               })}
+            </div>
+
+            <div className="mt-4">
+              <p className="mb-1.5 text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
+                Preview: <span className="font-medium text-gray-700 dark:text-gray-300">{previewName}</span>
+                {previewId !== scheme && " (hovering)"}
+              </p>
+              <SchemePreview schemeId={previewId} />
             </div>
           </section>
 
