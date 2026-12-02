@@ -1,0 +1,132 @@
+/* GENERATED from Tailwind's palette: one block per colour scheme.
+ * `blue-*` and `indigo-*` classes read these variables (tailwind.config.js),
+ * so they show the active scheme's accent colours, not literally blue.
+ * Values are space-separated RGB so Tailwind's /opacity modifiers work.
+ * The scheme is chosen by data-scheme on <html> (see src/lib/theme.ts);
+ * any element with data-scheme (e.g. a preview swatch) uses that scheme. */
+
+:root,
+[data-scheme="ocean"] {
+  --blue-50: 239 246 255;
+  --blue-100: 219 234 254;
+  --blue-200: 191 219 254;
+  --blue-300: 147 197 253;
+  --blue-400: 96 165 250;
+  --blue-500: 59 130 246;
+  --blue-600: 37 99 235;
+  --blue-700: 29 78 216;
+  --blue-800: 30 64 175;
+  --blue-900: 30 58 138;
+  --blue-950: 23 37 84;
+  --indigo-50: 238 242 255;
+  --indigo-100: 224 231 255;
+  --indigo-200: 199 210 254;
+  --indigo-300: 165 180 252;
+  --indigo-400: 129 140 248;
+  --indigo-500: 99 102 241;
+  --indigo-600: 79 70 229;
+  --indigo-700: 67 56 202;
+  --indigo-800: 55 48 163;
+  --indigo-900: 49 46 129;
+  --indigo-950: 30 27 75;
+}
+
+[data-scheme="forest"] {
+  --blue-50: 236 253 245;
+  --blue-100: 209 250 229;
+  --blue-200: 167 243 208;
+  --blue-300: 110 231 183;
+  --blue-400: 52 211 153;
+  --blue-500: 16 185 129;
+  --blue-600: 5 150 105;
+  --blue-700: 4 120 87;
+  --blue-800: 6 95 70;
+  --blue-900: 6 78 59;
+  --blue-950: 2 44 34;
+  --indigo-50: 240 253 250;
+  --indigo-100: 204 251 241;
+  --indigo-200: 153 246 228;
+  --indigo-300: 94 234 212;
+  --indigo-400: 45 212 191;
+  --indigo-500: 20 184 166;
+  --indigo-600: 13 148 136;
+  --indigo-700: 15 118 110;
+  --indigo-800: 17 94 89;
+  --indigo-900: 19 78 74;
+  --indigo-950: 4 47 46;
+}
+
+[data-scheme="grape"] {
+  --blue-50: 245 243 255;
+  --blue-100: 237 233 254;
+  --blue-200: 221 214 254;
+  --blue-300: 196 181 253;
+  --blue-400: 167 139 250;
+  --blue-500: 139 92 246;
+  --blue-600: 124 58 237;
+  --blue-700: 109 40 217;
+  --blue-800: 91 33 182;
+  --blue-900: 76 29 149;
+  --blue-950: 46 16 101;
+  --indigo-50: 250 245 255;
+  --indigo-100: 243 232 255;
+  --indigo-200: 233 213 255;
+  --indigo-300: 216 180 254;
+  --indigo-400: 192 132 252;
+  --indigo-500: 168 85 247;
+  --indigo-600: 147 51 234;
+  --indigo-700: 126 34 206;
+  --indigo-800: 107 33 168;
+  --indigo-900: 88 28 135;
+  --indigo-950: 59 7 100;
+}
+
+[data-scheme="sunset"] {
+  --blue-50: 255 247 237;
+  --blue-100: 255 237 213;
+  --blue-200: 254 215 170;
+  --blue-300: 253 186 116;
+  --blue-400: 251 146 60;
+  --blue-500: 249 115 22;
+  --blue-600: 234 88 12;
+  --blue-700: 194 65 12;
+  --blue-800: 154 52 18;
+  --blue-900: 124 45 18;
+  --blue-950: 67 20 7;
+  --indigo-50: 255 241 242;
+  --indigo-100: 255 228 230;
+  --indigo-200: 254 205 211;
+  --indigo-300: 253 164 175;
+  --indigo-400: 251 113 133;
+  --indigo-500: 244 63 94;
+  --indigo-600: 225 29 72;
+  --indigo-700: 190 18 60;
+  --indigo-800: 159 18 57;
+  --indigo-900: 136 19 55;
+  --indigo-950: 76 5 25;
+}
+
+[data-scheme="graphite"] {
+  --blue-50: 248 250 252;
+  --blue-100: 241 245 249;
+  --blue-200: 226 232 240;
+  --blue-300: 203 213 225;
+  --blue-400: 148 163 184;
+  --blue-500: 100 116 139;
+  --blue-600: 71 85 105;
+  --blue-700: 51 65 85;
+  --blue-800: 30 41 59;
+  --blue-900: 15 23 42;
+  --blue-950: 2 6 23;
+  --indigo-50: 250 250 250;
+  --indigo-100: 244 244 245;
+  --indigo-200: 228 228 231;
+  --indigo-300: 212 212 216;
+  --indigo-400: 161 161 170;
+  --indigo-500: 113 113 122;
+  --indigo-600: 82 82 91;
+  --indigo-700: 63 63 70;
+  --indigo-800: 39 39 42;
+  --indigo-900: 24 24 27;
+  --indigo-950: 9 9 11;
+}

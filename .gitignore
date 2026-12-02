@@ -1,0 +1,28 @@
+# Node / Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+
+# Python
+backend/.venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Local data: the SQLite database and its WAL files
+backend/kanban.db
+backend/kanban.db-*
+*.db-wal
+*.db-shm
+
+# Environment and secrets
+.env
+.env*.local
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/

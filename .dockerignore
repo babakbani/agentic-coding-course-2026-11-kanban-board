@@ -1,0 +1,7 @@
+node_modules
+.next
+tsconfig.tsbuildinfo
+backend/.venv
+**/__pycache__
+backend/kanban.db*
+.git
