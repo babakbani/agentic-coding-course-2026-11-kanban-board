@@ -26,3 +26,7 @@ backend/kanban.db-*
 .DS_Store
 .vscode/
 .idea/
+
+# Claude Code: personal, per-developer files
+.claude/settings.local.json
+CLAUDE.local.md
